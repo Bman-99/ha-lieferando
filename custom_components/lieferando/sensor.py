@@ -176,8 +176,14 @@ class LieferandoSensor(LieferandoEntity, SensorEntity):
             return {
                 "detail": o.sub_status_text,
                 "eta_text": o.eta_text,
+                "eta_window_start": o.eta_start.isoformat() if o.eta_start else None,
+                "eta_window_end": o.eta_end.isoformat() if o.eta_end else None,
+                "progress_step": o.progress_step,
+                "progress_steps": o.progress_steps,
                 "status_raw": o.status_raw,
+                "status_history": o.status_history,
                 "is_delayed": o.is_delayed,
+                "driver_tracking": o.driver_tracking,
                 "tracking_url": o.tracking_url,
             }
         if key == "orders_this_month":

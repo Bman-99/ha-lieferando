@@ -67,6 +67,12 @@ class LieferandoOrder:
     courier_trackable: bool | None = None
     service_type: str | None = None
     payment_method: str | None = None
+    eta_start: datetime | None = None
+    eta_end: datetime | None = None
+    progress_step: int | None = None
+    progress_steps: int | None = None
+    status_history: list[dict] = field(default_factory=list)
+    driver_tracking: bool | None = None
 
     @property
     def tracking_url(self) -> str | None:
@@ -104,7 +110,7 @@ class LieferandoOrder:
         return cls(**data)
 
 
-_DATETIME_FIELDS = ("received", "eta", "finished_at")
+_DATETIME_FIELDS = ("received", "eta", "finished_at", "eta_start", "eta_end")
 
 
 def parse_amount(text: str) -> float | None:

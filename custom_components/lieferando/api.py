@@ -264,7 +264,15 @@ def order_from_api(
         total=float(total) if isinstance(total, (int, float)) else None,
         is_active=bool(status.get("isActive")),
         status_raw=status.get("value"),
-        eta=_dt(status.get("estimatedCompletion")) or _dt(status.get("currentDueDate")),
+        eta=_dt(status.get("currentDueDate")),
+        eta_start=_dt(_get(status, "estimatedCompletion", "start")),
+        eta_end=_dt(_get(status, "estimatedCompletion", "end")),
+        status_history=[
+            {"status": h.get("value"), "at": h.get("timestamp")}
+            for h in status.get("history") or []
+            if isinstance(h, dict) and h.get("value")
+        ],
+        driver_tracking=_get(rest, "capabilities", "driverTracking", "isCapable"),
         finished_at=_dt(status.get("finishedAt")),
         is_delayed=status.get("isDelayed"),
         service_type=_get(order, "information", "serviceType"),
@@ -281,6 +289,10 @@ def order_from_api(
         if (active := _get(tracking, "tracking", "isActive")) is not None:
             result.is_active = bool(active)
         result.courier_trackable = _get(tracking, "fulfillment", "courier", "isTrackable")
+        progress = _get(tracking, "annotations", "progressStep") or {}
+        if isinstance(progress, dict):
+            result.progress_step = progress.get("currentStep")
+            result.progress_steps = progress.get("numberOfSteps")
     return result
 
 

@@ -55,7 +55,8 @@ def api_order(oid: str, friendly: str, *, active: bool, value: str, created: flo
             "isActive": active,
             "isDelayed": False,
             "currentDueDate": iso(25),
-            "estimatedCompletion": None,
+            "estimatedCompletion": {"start": iso(20), "end": iso(40)},
+            "history": [{"value": "AwaitingPayment", "timestamp": iso(-3)}, {"value": value, "timestamp": iso(-1)}],
             "finishedAt": iso(finished) if finished is not None else None,
         },
     }
@@ -67,6 +68,7 @@ def tracking(primary: str, sub: str, status: str, active: bool, eta_min: float) 
             "primaryStatus": {"displayText": primary},
             "subStatus": {"displayText": sub},
             "eta": {"displayText": "18:45 – 18:55"},
+            "progressStep": {"currentStep": 2, "numberOfSteps": 3},
         },
         "fulfillment": {"courier": {"isTrackable": True}, "type": "delivery"},
         "tracking": {"etaUtc": iso(eta_min), "isActive": active, "status": status},
@@ -93,6 +95,9 @@ def test_mapping() -> None:
     assert order.status_text == "Wird zubereitet" and order.status_raw == "Preparing"
     assert order.is_active and order.eta is not None
     assert order.payment_method == "Apple Pay"
+    assert order.eta_start < order.eta_end
+    assert (order.progress_step, order.progress_steps) == (2, 3)
+    assert [h["status"] for h in order.status_history] == ["AwaitingPayment", "Accepted"]
 
 
 def test_courier_location() -> None:
