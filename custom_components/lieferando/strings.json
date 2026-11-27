@@ -1,0 +1,162 @@
+{
+  "config": {
+    "step": {
+      "reauth_confirm": {
+        "title": "New password",
+        "description": "The login for {username} is no longer accepted. Enter a new (app) password.",
+        "data": {
+          "password": "Password / app password"
+        }
+      },
+      "email": {
+        "title": "Via e-mail (IMAP)",
+        "description": "Reads your Lieferando order confirmations via IMAP (read-only, mails stay unread). For Gmail you need an app password: myaccount.google.com/apppasswords.",
+        "data": {
+          "username": "Email address",
+          "password": "Password / app password",
+          "host": "IMAP server",
+          "port": "Port",
+          "folder": "Folder",
+          "sender": "Sender"
+        },
+        "data_description": {
+          "folder": "Folder holding the Lieferando mails (Gmail: usually INBOX).",
+          "sender": "Sender of the order confirmations."
+        }
+      },
+      "user": {
+        "title": "Lieferando",
+        "description": "How should Home Assistant get your orders?",
+        "menu_options": {
+          "live": "Lieferando account – live status, ETA, courier (recommended)",
+          "email": "Mailbox – order confirmations only"
+        }
+      },
+      "live": {
+        "title": "Lieferando account",
+        "description": "1. Open lieferando.de in a **private window** and sign in.\n2. Open the developer console and run:\n`{snippet}`\n3. Paste the copied value here and close the private window **without signing out**.\n\nThe integration renews the token by itself afterwards.",
+        "data": {
+          "refresh_token": "Refresh-Token"
+        }
+      },
+      "reauth_live": {
+        "title": "Reconnect Lieferando",
+        "description": "The stored login has expired.\n\n1. Open lieferando.de in a **private window** and sign in.\n2. Open the developer console and run:\n`{snippet}`\n3. Paste the copied value here and close the private window **without signing out**.\n\nThe integration renews the token by itself afterwards.",
+        "data": {
+          "refresh_token": "Refresh-Token"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Login rejected – use an app password for Gmail.",
+      "cannot_connect": "Cannot reach IMAP server.",
+      "folder_not_found": "Folder not found.",
+      "invalid_token": "Token invalid or expired – copy it again.",
+      "unknown": "Unexpected error."
+    },
+    "abort": {
+      "already_configured": "Already configured.",
+      "reauth_successful": "Password updated."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Lieferando options",
+        "data": {
+          "scan_interval": "Polling interval",
+          "active_minutes": "Order counts as on its way for",
+          "lookback_days": "Initial import (days back)",
+          "live_interval": "Polling during an order",
+          "idle_interval": "Polling without an order"
+        },
+        "data_description": {
+          "active_minutes": "After this the status switches to delivered automatically (earlier via button or action).",
+          "lookback_days": "Only used on the very first fetch."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "status": {
+        "name": "Status",
+        "state": {
+          "idle": "No order",
+          "ordered": "On its way",
+          "delivered": "Delivered",
+          "cancelled": "Cancelled"
+        }
+      },
+      "restaurant": {
+        "name": "Restaurant"
+      },
+      "order_number": {
+        "name": "Order number"
+      },
+      "items": {
+        "name": "Items"
+      },
+      "total": {
+        "name": "Total"
+      },
+      "ordered_at": {
+        "name": "Ordered at"
+      },
+      "delivered_at": {
+        "name": "Delivered at"
+      },
+      "orders_this_month": {
+        "name": "Orders this month"
+      },
+      "spend_this_month": {
+        "name": "Spend this month"
+      },
+      "live_status": {
+        "name": "Live status"
+      },
+      "eta": {
+        "name": "Arrival"
+      }
+    },
+    "binary_sensor": {
+      "active_order": {
+        "name": "Order on its way"
+      }
+    },
+    "button": {
+      "mark_delivered": {
+        "name": "Mark as delivered"
+      },
+      "check_now": {
+        "name": "Check mailbox now"
+      }
+    },
+    "event": {
+      "order_event": {
+        "name": "Order",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "order_placed": "Order placed",
+              "order_delivered": "Order delivered",
+              "status_changed": "Status changed",
+              "order_cancelled": "Order cancelled"
+            }
+          }
+        }
+      }
+    },
+    "device_tracker": {
+      "courier": {
+        "name": "Courier"
+      }
+    }
+  },
+  "services": {
+    "mark_delivered": {
+      "name": "Mark as delivered",
+      "description": "Marks the current Lieferando order as delivered."
+    }
+  }
+}

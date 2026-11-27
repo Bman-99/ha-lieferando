@@ -1,0 +1,75 @@
+{
+  "entity": {
+    "sensor": {
+      "status": {
+        "default": "mdi:moped",
+        "state": {
+          "idle": "mdi:food-off-outline",
+          "delivered": "mdi:food",
+          "cancelled": "mdi:cancel"
+        }
+      },
+      "restaurant": {
+        "default": "mdi:silverware-fork-knife"
+      },
+      "order_number": {
+        "default": "mdi:pound"
+      },
+      "items": {
+        "default": "mdi:pizza"
+      },
+      "ordered_at": {
+        "default": "mdi:clock-start"
+      },
+      "delivered_at": {
+        "default": "mdi:clock-check-outline"
+      },
+      "orders_this_month": {
+        "default": "mdi:counter"
+      },
+      "spend_this_month": {
+        "default": "mdi:cash"
+      },
+      "total": {
+        "default": "mdi:cash"
+      },
+      "live_status": {
+        "default": "mdi:map-marker-path"
+      },
+      "eta": {
+        "default": "mdi:clock-fast"
+      }
+    },
+    "binary_sensor": {
+      "active_order": {
+        "default": "mdi:moped-outline",
+        "state": {
+          "on": "mdi:moped"
+        }
+      }
+    },
+    "button": {
+      "mark_delivered": {
+        "default": "mdi:check-circle-outline"
+      },
+      "check_now": {
+        "default": "mdi:email-sync-outline"
+      }
+    },
+    "event": {
+      "order_event": {
+        "default": "mdi:food-takeout-box"
+      }
+    },
+    "device_tracker": {
+      "courier": {
+        "default": "mdi:moped"
+      }
+    }
+  },
+  "services": {
+    "mark_delivered": {
+      "service": "mdi:check-circle-outline"
+    }
+  }
+}

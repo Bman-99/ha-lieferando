@@ -1,0 +1,14 @@
+{
+  "domain": "lieferando",
+  "name": "Lieferando",
+  "codeowners": ["@Bman-99"],
+  "config_flow": true,
+  "dependencies": [],
+  "documentation": "https://github.com/Bman-99/ha-lieferando",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/Bman-99/ha-lieferando/issues",
+  "loggers": ["custom_components.lieferando"],
+  "requirements": [],
+  "version": "0.2.0"
+}

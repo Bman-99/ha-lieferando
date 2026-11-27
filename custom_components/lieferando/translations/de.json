@@ -1,0 +1,162 @@
+{
+  "config": {
+    "step": {
+      "reauth_confirm": {
+        "title": "Neues Passwort",
+        "description": "Der Login für {username} wird nicht mehr akzeptiert. Gib ein neues (App-)Passwort ein.",
+        "data": {
+          "password": "Passwort / App-Passwort"
+        }
+      },
+      "email": {
+        "title": "Per E-Mail (IMAP)",
+        "description": "Die Integration liest deine Lieferando-Bestellbestätigungen per IMAP (nur lesend, Mails bleiben ungelesen). Bei Gmail brauchst du ein App-Passwort: myaccount.google.com/apppasswords.",
+        "data": {
+          "username": "E-Mail-Adresse",
+          "password": "Passwort / App-Passwort",
+          "host": "IMAP-Server",
+          "port": "Port",
+          "folder": "Ordner",
+          "sender": "Absender"
+        },
+        "data_description": {
+          "folder": "Ordner, in dem die Lieferando-Mails landen (Gmail: meist INBOX).",
+          "sender": "Absender der Bestellbestätigungen."
+        }
+      },
+      "user": {
+        "title": "Lieferando",
+        "description": "Wie soll Home Assistant an deine Bestellungen kommen?",
+        "menu_options": {
+          "live": "Lieferando-Konto – Live-Status, ETA, Kurier (empfohlen)",
+          "email": "E-Mail-Postfach – nur Bestellbestätigungen"
+        }
+      },
+      "live": {
+        "title": "Lieferando-Konto",
+        "description": "1. Öffne lieferando.de in einem **privaten Fenster** und melde dich an.\n2. Öffne die Entwicklerkonsole (⌥⌘J) und führe aus:\n`{snippet}`\n3. Füge den kopierten Wert hier ein und schließe das private Fenster **ohne dich abzumelden**.\n\nDie Integration erneuert den Token danach selbstständig.",
+        "data": {
+          "refresh_token": "Refresh-Token"
+        }
+      },
+      "reauth_live": {
+        "title": "Lieferando neu verbinden",
+        "description": "Der gespeicherte Login ist abgelaufen.\n\n1. Öffne lieferando.de in einem **privaten Fenster** und melde dich an.\n2. Öffne die Entwicklerkonsole (⌥⌘J) und führe aus:\n`{snippet}`\n3. Füge den kopierten Wert hier ein und schließe das private Fenster **ohne dich abzumelden**.\n\nDie Integration erneuert den Token danach selbstständig.",
+        "data": {
+          "refresh_token": "Refresh-Token"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Login abgelehnt – bei Gmail ein App-Passwort verwenden.",
+      "cannot_connect": "IMAP-Server nicht erreichbar.",
+      "folder_not_found": "Ordner nicht gefunden.",
+      "invalid_token": "Token ungültig oder abgelaufen – bitte neu kopieren.",
+      "unknown": "Unerwarteter Fehler."
+    },
+    "abort": {
+      "already_configured": "Schon eingerichtet.",
+      "reauth_successful": "Passwort aktualisiert."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Lieferando-Optionen",
+        "data": {
+          "scan_interval": "Abfrageintervall",
+          "active_minutes": "Bestellung gilt als unterwegs für",
+          "lookback_days": "Erstimport (Tage zurück)",
+          "live_interval": "Abfrage während einer Bestellung",
+          "idle_interval": "Abfrage ohne Bestellung"
+        },
+        "data_description": {
+          "active_minutes": "Danach springt der Status automatisch auf „Geliefert“ (früher per Button oder Dienst).",
+          "lookback_days": "Wird nur beim allerersten Abruf genutzt."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "status": {
+        "name": "Status",
+        "state": {
+          "idle": "Keine Bestellung",
+          "ordered": "Unterwegs",
+          "delivered": "Geliefert",
+          "cancelled": "Storniert"
+        }
+      },
+      "restaurant": {
+        "name": "Restaurant"
+      },
+      "order_number": {
+        "name": "Bestellnummer"
+      },
+      "items": {
+        "name": "Artikel"
+      },
+      "total": {
+        "name": "Betrag"
+      },
+      "ordered_at": {
+        "name": "Bestellt um"
+      },
+      "delivered_at": {
+        "name": "Geliefert um"
+      },
+      "orders_this_month": {
+        "name": "Bestellungen diesen Monat"
+      },
+      "spend_this_month": {
+        "name": "Ausgaben diesen Monat"
+      },
+      "live_status": {
+        "name": "Live-Status"
+      },
+      "eta": {
+        "name": "Ankunft"
+      }
+    },
+    "binary_sensor": {
+      "active_order": {
+        "name": "Bestellung unterwegs"
+      }
+    },
+    "button": {
+      "mark_delivered": {
+        "name": "Als geliefert markieren"
+      },
+      "check_now": {
+        "name": "Postfach jetzt prüfen"
+      }
+    },
+    "event": {
+      "order_event": {
+        "name": "Bestellung",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "order_placed": "Bestellung aufgegeben",
+              "order_delivered": "Bestellung geliefert",
+              "status_changed": "Status geändert",
+              "order_cancelled": "Bestellung storniert"
+            }
+          }
+        }
+      }
+    },
+    "device_tracker": {
+      "courier": {
+        "name": "Kurier"
+      }
+    }
+  },
+  "services": {
+    "mark_delivered": {
+      "name": "Als geliefert markieren",
+      "description": "Markiert die aktuelle Lieferando-Bestellung als geliefert."
+    }
+  }
+}
