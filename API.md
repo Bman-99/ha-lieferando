@@ -127,8 +127,11 @@ Antwort `201`:
 Legt nur einen Warenkorb an – nichts wird bestellt. Der Warenkorb hängt **nicht am Konto**:
 die Website merkt sich die `basketId` in `localStorage["savedOrders"]` und zeigt ihn dann auf
 `https://www.lieferando.de/speisekarte/{restaurantSeoName}`. Die App sieht ihn nicht.
-Praktischer Weg aufs Handy: Link auf die Foodtracker-Seite der alten Bestellung
-(Button „Noch einmal bestellen“). Die Integration nutzt `newbasket` deshalb vor allem
+Universal Links laut `https://www.lieferando.de/.well-known/apple-app-site-association`
+(App-ID `4K4648G6X9.com.yourdelivery.lieferando`): u. a. `/speisekarte/{seo}?basket={basketId}#cart`
+(Warenkorb in der App), `/foodtracker/{id}`, `/reorder?orderId=…`, `/reorder/{id}` (Just-Eat-Apps).
+Links mit `?openOnWeb=true` sind ausgenommen. Achtung: Die HA-Companion-App öffnet Push-Links in
+ihrem eigenen Browser – dann greift der Universal Link nicht. Die Integration nutzt `newbasket` deshalb vor allem
 als Verfügbarkeitsprüfung (`basketState`, `unavailableProductIds`).
 
 Basket-Client der Website (Chunk `99968-…`): `createBasket`, `getBasket`, `updateBasket`,

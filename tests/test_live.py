@@ -223,6 +223,7 @@ async def test_prepare_reorder(hass: HomeAssistant, aioclient_mock: AiohttpClien
     assert resp["basket_state"] == "full"
     assert resp["menu_url"] == "https://www.lieferando.de/speisekarte/testa-pizzeria"
     assert resp["reorder_url"].endswith("/foodtracker/old1")
+    assert resp["basket_url"] == "https://www.lieferando.de/speisekarte/testa-pizzeria?basket=" + "b" * 25 + "#cart"
     assert resp["source_order_number"] == "AAA111"
     assert len(prepared) == 1
     post = [c for c in aioclient_mock.mock_calls if c[0] == "POST" and "newbasket" in str(c[1])][0]

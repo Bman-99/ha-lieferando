@@ -124,7 +124,7 @@ actions:
       message: >-
         {{ reorder.items }}{% if reorder.unavailable_items %} – {{ reorder.unavailable_items }} Artikel nicht verfügbar{% endif %}
       data:
-        url: "{{ reorder.reorder_url }}"
+        url: "{{ reorder.basket_url or reorder.reorder_url }}"
 ```
 
 ## Bekannte Grenzen

@@ -219,10 +219,15 @@ class LieferandoApiCoordinator(BaseLieferandoCoordinator):
             "unavailable_items": len(unavailable),
             "service_type": (basket or {}).get("serviceType"),
             "menu_url": MENU_URL.format(seo=seo) if seo else source.restaurant_url,
-            # Der Warenkorb lebt im Browser (localStorage "savedOrders"), nicht im Konto.
-            # Am Handy führt die Foodtracker-Seite der alten Bestellung mit ihrem Button
-            # "Noch einmal bestellen" am zuverlässigsten dorthin (App oder Browser).
+            # Fallback: Foodtracker-Seite der alten Bestellung ("Noch einmal bestellen").
             "reorder_url": source.tracking_url,
+            # Universal Link laut apple-app-site-association von lieferando.de:
+            # /speisekarte/{seo}?basket={basketId}#cart öffnet den Warenkorb in der App
+            "basket_url": (
+                f"{MENU_URL.format(seo=seo)}?basket={basket['basketId']}#cart"
+                if seo and (basket or {}).get("basketId")
+                else None
+            ),
         }
         self.hass.bus.async_fire(f"{BUS_EVENT_PREFIX}{EVENT_REORDER_PREPARED}", result)
         return result
