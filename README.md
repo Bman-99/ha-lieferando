@@ -69,7 +69,7 @@ triggers:
   - trigger: event
     event_type: lieferando_status_changed
 actions:
-  - action: notify.mobile_app_iphone_15_pro
+  - action: notify.mobile_app_iphone
     data:
       title: "🛵 {{ trigger.event.data.status_text }}"
       message: >-
@@ -90,6 +90,41 @@ actions:
   - action: light.turn_on
     target:
       entity_id: light.flur
+```
+
+```yaml
+# Klingel während einer Bestellung = geliefert
+# (Restaurant-eigene Fahrer melden die Lieferung oft nicht)
+triggers:
+  - trigger: state
+    entity_id: binary_sensor.stuttgart_klingelaktion
+    to: "on"
+conditions:
+  - condition: state
+    entity_id: binary_sensor.lieferando_bestellung_unterwegs
+    state: "on"
+actions:
+  - action: lieferando.mark_delivered
+```
+
+```yaml
+# Freitag 19 Uhr: "Pizza wie immer?" mit Link zum Nochmal-Bestellen
+triggers:
+  - trigger: time
+    at: "19:00:00"
+conditions:
+  - condition: time
+    weekday: [fri]
+actions:
+  - action: lieferando.prepare_reorder
+    response_variable: reorder
+  - action: notify.mobile_app_iphone
+    data:
+      title: "🍕 Wieder {{ reorder.restaurant }}?"
+      message: >-
+        {{ reorder.items }}{% if reorder.unavailable_items %} – {{ reorder.unavailable_items }} Artikel nicht verfügbar{% endif %}
+      data:
+        url: "{{ reorder.reorder_url }}"
 ```
 
 ## Bekannte Grenzen
