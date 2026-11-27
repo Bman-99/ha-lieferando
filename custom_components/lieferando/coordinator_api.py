@@ -172,13 +172,25 @@ class LieferandoApiCoordinator(BaseLieferandoCoordinator):
         if prev_active:
             done = next((o for o in self._orders if o.uid == prev_active), None)
             if done and not done.is_active:
-                self._fire(
-                    EVENT_ORDER_CANCELLED if is_cancelled(done) else EVENT_ORDER_DELIVERED,
-                    done,
-                )
+                already = done.uid in self._state.get("delivered_event_sent", [])
+                if is_cancelled(done):
+                    self._fire(EVENT_ORDER_CANCELLED, done)
+                elif not already:
+                    self._fire(EVENT_ORDER_DELIVERED, done)
                 last_status.pop(done.uid, None)
 
         self._state["known_ids"] = sorted(known)[-MAX_STORED_ORDERS * 2 :]
+
+    async def async_mark_delivered(self) -> None:
+        """Manuell geliefert (z. B. Klingel): Event sofort, später kein zweites."""
+        latest = self._orders[0] if self._orders else None
+        if latest and latest.is_active and not self._manual_delivered(latest):
+            sent = self._state.setdefault("delivered_event_sent", [])
+            if latest.uid not in sent:
+                sent.append(latest.uid)
+                del sent[:-MAX_STORED_ORDERS]
+                self._fire(EVENT_ORDER_DELIVERED, latest)
+        await super().async_mark_delivered()
 
     # ------------------------------------------------------------------ Reorder
     async def async_prepare_reorder(self, order_number: str | None = None) -> dict[str, Any]:

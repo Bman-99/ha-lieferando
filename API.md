@@ -135,7 +135,8 @@ Basket-Client der Website (Chunk `99968-…`): `createBasket`, `getBasket`, `upd
 `patchBasket`, `joinBasket`, `leaveBasket`, `deleteParticipant`, `patchParticipantMe`.
 
 ### Statusverlauf (aus echter Bestellung, 27.11.2026)
-`status.history[].value`: `AwaitingPayment` → `Processing` → `Accepted` → … → `Completed`
+`status.history[].value`: `AwaitingPayment` → `Processing` → `Accepted` → `OnItsWay` → `Completed`
+Anzeigetexte dazu: „Zubereitung und Lieferung“ (Accepted, Schritt 2/3), „Bestellung wird geliefert – Dein:e Fahrer:in ist unterwegs zu dir“ (OnItsWay, weiterhin Schritt 2/3). Bei Restaurant-eigenen Fahrern kam `Completed` auch nach der tatsächlichen Lieferung nicht zeitnah – Lieferung dann manuell bzw. per Klingel-Automation bestätigen.
 (`status.upcoming` zeigt den nächsten Schritt). `status.estimatedCompletion` ist ein Objekt
 `{start, end}` (Zeitfenster), `annotations.progressStep` = `{currentStep, numberOfSteps}`.
 Neue Bestellungen erscheinen in der Liste mit ca. 1–2 Minuten Verzögerung.

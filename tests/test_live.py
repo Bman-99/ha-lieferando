@@ -227,3 +227,44 @@ async def test_prepare_reorder(hass: HomeAssistant, aioclient_mock: AiohttpClien
     assert len(prepared) == 1
     post = [c for c in aioclient_mock.mock_calls if c[0] == "POST" and "newbasket" in str(c[1])][0]
     assert post[3]["Accept-Tenant"] == "de"
+
+
+async def test_manual_delivered_live(hass: HomeAssistant, aioclient_mock: AiohttpClientMocker, freezer) -> None:
+    """Restaurant-Fahrer: App bleibt auf OnItsWay -> manuell geliefert, Event genau einmal."""
+    entry = MockConfigEntry(domain=DOMAIN, data={"mode": "live", "refresh_token": "rt-1"})
+    entry.add_to_hass(hass)
+    delivered = async_capture_events(hass, "lieferando_order_delivered")
+
+    def set_api(order, track):
+        aioclient_mock.clear_requests()
+        mock_token(aioclient_mock)
+        aioclient_mock.get(f"{API}/consumer/me/orders/de/o1/tracking", json=track)
+        aioclient_mock.get(f"{API}/consumer/me/orders/de/o1", json=order)
+        aioclient_mock.get(f"{API}/consumer/me/orders/o1/route", status=404, json={})
+        aioclient_mock.get(f"{API}/consumer/me/orders/de", json={"consumerId": "c", "orders": [order]})
+
+    way = api_order("o1", "HDJ3KT", active=True, value="OnItsWay", created=-30)
+    set_api(way, tracking("Bestellung wird geliefert", "Fahrer unterwegs", "OnItsWay", True, 5))
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert hass.states.get("sensor.lieferando_status").state == "ordered"
+
+    await hass.services.async_call(DOMAIN, "mark_delivered", {}, blocking=True)
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert hass.states.get("sensor.lieferando_status").state == "delivered"
+    assert len(delivered) == 1
+
+    # bleibt aktiv in der API -> Status bleibt "geliefert", kein neues Event
+    freezer.tick(timedelta(seconds=31))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert hass.states.get("sensor.lieferando_status").state == "delivered"
+
+    # später meldet Lieferando Completed -> kein zweites Event
+    done = api_order("o1", "HDJ3KT", active=False, value="Completed", created=-30, finished=0)
+    set_api(done, tracking("Bestellung geliefert", "Danke", "Completed", False, 0))
+    freezer.tick(timedelta(seconds=31))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert hass.states.get("sensor.lieferando_status").state == "delivered"
+    assert len(delivered) == 1
