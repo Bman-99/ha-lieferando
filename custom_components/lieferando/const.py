@@ -56,4 +56,4 @@ EVENT_ORDER_CANCELLED = "order_cancelled"
 
 SERVICE_PREPARE_REORDER = "prepare_reorder"
 EVENT_REORDER_PREPARED = "reorder_prepared"
-MENU_URL = "https://www.lieferando.de/de/menu/{seo}"
+MENU_URL = "https://www.lieferando.de/speisekarte/{seo}"

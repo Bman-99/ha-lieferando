@@ -207,6 +207,10 @@ class LieferandoApiCoordinator(BaseLieferandoCoordinator):
             "unavailable_items": len(unavailable),
             "service_type": (basket or {}).get("serviceType"),
             "menu_url": MENU_URL.format(seo=seo) if seo else source.restaurant_url,
+            # Der Warenkorb lebt im Browser (localStorage "savedOrders"), nicht im Konto.
+            # Am Handy führt die Foodtracker-Seite der alten Bestellung mit ihrem Button
+            # "Noch einmal bestellen" am zuverlässigsten dorthin (App oder Browser).
+            "reorder_url": source.tracking_url,
         }
         self.hass.bus.async_fire(f"{BUS_EVENT_PREFIX}{EVENT_REORDER_PREPARED}", result)
         return result

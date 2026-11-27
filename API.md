@@ -115,6 +115,33 @@ Die Website bekommt Live-Positionen zusätzlich per AWS-IoT-WebSocket
 (Redux-State `afterOrder.iotCoreTracker`, `courier.courierLocation`). Das ist
 noch nicht nachgebaut.
 
+### Nochmal bestellen (Warenkorb aus alter Bestellung)
+`POST /consumer/me/orders/de/{orderId}/newbasket`, Body `{}`, **Header `Accept-Tenant: de`**
+(ohne → `400 InvalidCountryCode`; `X-Country-Code` ist per CORS gesperrt, serverseitig ungetestet).
+
+Antwort `201`:
+```jsonc
+{ "basketId": "…25…", "menuId": "…", "restaurantId": "…", "restaurantSeoName": "cherry-restaurant-pizzeria",
+  "serviceType": "Delivery", "tenant": "de", "basketState": "full", "unavailableProductIds": [] }
+```
+Legt nur einen Warenkorb an – nichts wird bestellt. Der Warenkorb hängt **nicht am Konto**:
+die Website merkt sich die `basketId` in `localStorage["savedOrders"]` und zeigt ihn dann auf
+`https://www.lieferando.de/speisekarte/{restaurantSeoName}`. Die App sieht ihn nicht.
+Praktischer Weg aufs Handy: Link auf die Foodtracker-Seite der alten Bestellung
+(Button „Noch einmal bestellen“). Die Integration nutzt `newbasket` deshalb vor allem
+als Verfügbarkeitsprüfung (`basketState`, `unavailableProductIds`).
+
+Basket-Client der Website (Chunk `99968-…`): `createBasket`, `getBasket`, `updateBasket`,
+`patchBasket`, `joinBasket`, `leaveBasket`, `deleteParticipant`, `patchParticipantMe`.
+
+### Statusverlauf (aus echter Bestellung, 27.11.2026)
+`status.history[].value`: `AwaitingPayment` → `Processing` → `Accepted` → … → `Completed`
+(`status.upcoming` zeigt den nächsten Schritt). `status.estimatedCompletion` ist ein Objekt
+`{start, end}` (Zeitfenster), `annotations.progressStep` = `{currentStep, numberOfSteps}`.
+Neue Bestellungen erscheinen in der Liste mit ca. 1–2 Minuten Verzögerung.
+Bei Restaurants mit eigenem Fahrer: `restaurant.capabilities.driverTracking.isCapable = false`,
+`fulfillment.courier.isTrackable = false`, `/route` → 404.
+
 ### Sonstiges (gesehen, nicht genutzt)
 `/applications/international/consumer/me`, `/applications/international/consumer/me/address`,
 `/consumers/de/memberships`, `/applications/loyalty/de/state`,
