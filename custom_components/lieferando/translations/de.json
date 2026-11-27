@@ -157,6 +157,16 @@
     "mark_delivered": {
       "name": "Als geliefert markieren",
       "description": "Markiert die aktuelle Lieferando-Bestellung als geliefert."
+    },
+    "prepare_reorder": {
+      "name": "Nochmal bestellen vorbereiten",
+      "description": "Legt aus einer früheren Bestellung einen fertigen Warenkorb bei Lieferando an. Es wird nichts bestellt oder bezahlt.",
+      "fields": {
+        "order_number": {
+          "name": "Bestellnummer",
+          "description": "Optional, z. B. 4F68XX. Leer = letzte abgeschlossene Bestellung."
+        }
+      }
     }
   }
 }

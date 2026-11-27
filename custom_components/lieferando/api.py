@@ -115,6 +115,7 @@ class LieferandoApi:
     async def _get(
         self, path: str, *, extra_headers: dict[str, str] | None = None,
         params: dict[str, Any] | None = None, allow_404: bool = False,
+        method: str = "GET", json_body: Any = None,
     ) -> Any:
         if not self.tokens.valid:
             await self.async_refresh()
@@ -125,8 +126,9 @@ class LieferandoApi:
                 **(extra_headers or {}),
             }
             try:
-                async with self._session.get(
-                    f"{API_BASE}{path}", headers=headers, params=params, timeout=TIMEOUT
+                async with self._session.request(
+                    method, f"{API_BASE}{path}", headers=headers, params=params,
+                    json=json_body, timeout=TIMEOUT,
                 ) as resp:
                     if resp.status == 401 and attempt == 1:
                         await self.async_refresh()
@@ -139,8 +141,10 @@ class LieferandoApi:
                         raise LieferandoApiError(
                             "HTTP 403 – evtl. Cloudflare-Sperre für diese IP"
                         )
-                    if resp.status != 200:
-                        raise LieferandoApiError(f"{path}: HTTP {resp.status}")
+                    if resp.status not in (200, 201):
+                        body = await _json(resp)
+                        detail = (body or {}).get("Message") or (body or {}).get("message") or ""
+                        raise LieferandoApiError(f"{path}: HTTP {resp.status} {detail}".strip())
                     return await _json(resp)
             except aiohttp.ClientError as err:
                 raise LieferandoApiError(str(err)) from err
@@ -164,6 +168,20 @@ class LieferandoApi:
             f"/consumer/me/orders/{TENANT}/{order_id}/tracking",
             extra_headers={"Accept-Version": TRACKING_API_VERSION},
             allow_404=True,
+        )
+
+    async def async_new_basket(self, order_id: str) -> dict[str, Any]:
+        """Warenkorb aus einer alten Bestellung anlegen ("Nochmal bestellen").
+
+        Legt nur einen Warenkorb an – es wird nichts bestellt oder bezahlt.
+        Antwort: basketId, menuId, restaurantId, restaurantSeoName, serviceType,
+        tenant, basketState ("full"/…), unavailableProductIds.
+        """
+        return await self._get(
+            f"/consumer/me/orders/{TENANT}/{order_id}/newbasket",
+            method="POST",
+            json_body={},
+            extra_headers={"Accept-Tenant": TENANT, "Content-Type": "application/json"},
         )
 
     async def async_get_route(self, order_id: str) -> dict[str, Any] | None:

@@ -205,3 +205,24 @@ async def test_live_auth_failure(hass: HomeAssistant, aioclient_mock: AiohttpCli
     assert entry.state is config_entries.ConfigEntryState.SETUP_ERROR
     flows = hass.config_entries.flow.async_progress()
     assert any(f["context"]["source"] == "reauth" and f["step_id"] == "reauth_live" for f in flows)
+
+
+async def test_prepare_reorder(hass: HomeAssistant, aioclient_mock: AiohttpClientMocker) -> None:
+    entry = MockConfigEntry(domain=DOMAIN, data={"mode": "live", "refresh_token": "rt-1"})
+    entry.add_to_hass(hass)
+    old = api_order("old1", "AAA111", active=False, value="Completed", created=-3000, finished=-2950)
+    mock_token(aioclient_mock)
+    aioclient_mock.get(f"{API}/consumer/me/orders/de", json={"consumerId": "c42", "orders": [old]})
+    aioclient_mock.post(f"{API}/consumer/me/orders/de/old1/newbasket", status=201, json={
+        "basketId": "b" * 25, "menuId": "m", "restaurantId": "r", "restaurantSeoName": "testa-pizzeria",
+        "serviceType": "Delivery", "tenant": "de", "basketState": "full", "unavailableProductIds": []})
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done(wait_background_tasks=True)
+    prepared = async_capture_events(hass, "lieferando_reorder_prepared")
+    resp = await hass.services.async_call(DOMAIN, "prepare_reorder", {}, blocking=True, return_response=True)
+    assert resp["basket_state"] == "full"
+    assert resp["menu_url"] == "https://www.lieferando.de/de/menu/testa-pizzeria"
+    assert resp["source_order_number"] == "AAA111"
+    assert len(prepared) == 1
+    post = [c for c in aioclient_mock.mock_calls if c[0] == "POST" and "newbasket" in str(c[1])][0]
+    assert post[3]["Accept-Tenant"] == "de"

@@ -1,1 +1,7 @@
 mark_delivered: {}
+prepare_reorder:
+  fields:
+    order_number:
+      example: "4F68XX"
+      selector:
+        text:

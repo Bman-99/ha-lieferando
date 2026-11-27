@@ -53,3 +53,7 @@ LIST_REFRESH_MINUTES = 5
 STATUS_CANCELLED = "cancelled"
 EVENT_STATUS_CHANGED = "status_changed"
 EVENT_ORDER_CANCELLED = "order_cancelled"
+
+SERVICE_PREPARE_REORDER = "prepare_reorder"
+EVENT_REORDER_PREPARED = "reorder_prepared"
+MENU_URL = "https://www.lieferando.de/de/menu/{seo}"

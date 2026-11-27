@@ -7,12 +7,25 @@ Zwei Modi:
 
 from __future__ import annotations
 
+import voluptuous as vol
 from homeassistant.const import Platform
-from homeassistant.core import HomeAssistant, ServiceCall
-from homeassistant.exceptions import ServiceValidationError
+from homeassistant.core import (
+    HomeAssistant,
+    ServiceCall,
+    ServiceResponse,
+    SupportsResponse,
+)
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import config_validation as cv
 
-from .const import CONF_MODE, DOMAIN, MODE_LIVE, SERVICE_MARK_DELIVERED
+from .api import LieferandoApiError
+from .const import (
+    CONF_MODE,
+    DOMAIN,
+    MODE_LIVE,
+    SERVICE_MARK_DELIVERED,
+    SERVICE_PREPARE_REORDER,
+)
 from .coordinator import (
     BaseLieferandoCoordinator,
     LieferandoConfigEntry,
@@ -42,6 +55,26 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
             await entry.runtime_data.async_mark_delivered()
 
     hass.services.async_register(DOMAIN, SERVICE_MARK_DELIVERED, _mark_delivered)
+
+    async def _prepare_reorder(call: ServiceCall) -> ServiceResponse:
+        live = [
+            e for e in hass.config_entries.async_loaded_entries(DOMAIN)
+            if getattr(e.runtime_data, "live", False)
+        ]
+        if not live:
+            raise ServiceValidationError("Dafür wird der Live-Modus (Lieferando-Konto) benötigt")
+        try:
+            return await live[0].runtime_data.async_prepare_reorder(call.data.get("order_number"))
+        except LieferandoApiError as err:
+            raise HomeAssistantError(f"Warenkorb konnte nicht angelegt werden: {err}") from err
+
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_PREPARE_REORDER,
+        _prepare_reorder,
+        schema=vol.Schema({vol.Optional("order_number"): cv.string}),
+        supports_response=SupportsResponse.OPTIONAL,
+    )
     return True
 
 

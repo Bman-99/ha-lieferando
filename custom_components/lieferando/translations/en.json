@@ -157,6 +157,16 @@
     "mark_delivered": {
       "name": "Mark as delivered",
       "description": "Marks the current Lieferando order as delivered."
+    },
+    "prepare_reorder": {
+      "name": "Prepare reorder",
+      "description": "Creates a ready basket at Lieferando from a previous order. Nothing is ordered or paid.",
+      "fields": {
+        "order_number": {
+          "name": "Order number",
+          "description": "Optional, e.g. 4F68XX. Empty = latest completed order."
+        }
+      }
     }
   }
 }

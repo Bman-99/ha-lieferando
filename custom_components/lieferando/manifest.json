@@ -10,5 +10,5 @@
   "issue_tracker": "https://github.com/Bman-99/ha-lieferando/issues",
   "loggers": ["custom_components.lieferando"],
   "requirements": [],
-  "version": "0.2.1"
+  "version": "0.3.0"
 }

@@ -20,6 +20,7 @@ from .api import (
     order_from_api,
 )
 from .const import (
+    BUS_EVENT_PREFIX,
     CONF_IDLE_INTERVAL,
     CONF_LIVE_INTERVAL,
     CONF_REFRESH_TOKEN,
@@ -29,9 +30,11 @@ from .const import (
     EVENT_ORDER_CANCELLED,
     EVENT_ORDER_DELIVERED,
     EVENT_ORDER_PLACED,
+    EVENT_REORDER_PREPARED,
     EVENT_STATUS_CHANGED,
     LIST_REFRESH_MINUTES,
     MAX_STORED_ORDERS,
+    MENU_URL,
     STATUS_CANCELLED,
     STATUS_DELIVERED,
     STATUS_IDLE,
@@ -176,6 +179,37 @@ class LieferandoApiCoordinator(BaseLieferandoCoordinator):
                 last_status.pop(done.uid, None)
 
         self._state["known_ids"] = sorted(known)[-MAX_STORED_ORDERS * 2 :]
+
+    # ------------------------------------------------------------------ Reorder
+    async def async_prepare_reorder(self, order_number: str | None = None) -> dict[str, Any]:
+        """Warenkorb aus der letzten (oder angegebenen) Bestellung anlegen."""
+        candidates = [o for o in self._orders if not o.is_active]
+        if order_number:
+            wanted = order_number.strip().upper()
+            candidates = [o for o in self._orders if (o.order_number or "").upper() == wanted]
+        if not candidates:
+            raise LieferandoApiError(
+                f"Keine passende Bestellung gefunden ({order_number or 'letzte'})"
+            )
+        source = candidates[0]
+        try:
+            basket = await self.api.async_new_basket(source.uid)
+        except LieferandoAuthError as err:
+            raise ConfigEntryAuthFailed(str(err)) from err
+        seo = (basket or {}).get("restaurantSeoName")
+        unavailable = set((basket or {}).get("unavailableProductIds") or [])
+        result = {
+            "source_order_number": source.order_number,
+            "restaurant": source.restaurant,
+            "items": source.items_summary(),
+            "previous_total": source.total,
+            "basket_state": (basket or {}).get("basketState"),
+            "unavailable_items": len(unavailable),
+            "service_type": (basket or {}).get("serviceType"),
+            "menu_url": MENU_URL.format(seo=seo) if seo else source.restaurant_url,
+        }
+        self.hass.bus.async_fire(f"{BUS_EVENT_PREFIX}{EVENT_REORDER_PREPARED}", result)
+        return result
 
     # ------------------------------------------------------------------ Status
     def _build(self) -> LieferandoData:
