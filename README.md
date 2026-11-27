@@ -148,3 +148,5 @@ pytest
 ```
 
 > Inoffizielles Projekt, nicht mit Lieferando / Just Eat Takeaway.com verbunden.
+
+Das Icon im Ordner `brand/` ist das Haus-Symbol von Just Eat Takeaway.com (Quelle: Simple Icons) und wird nur zur Kennzeichnung des Dienstes verwendet; die Marke gehört Just Eat Takeaway.com.
